@@ -55,9 +55,6 @@ extern "C" {
 # ifndef OPENSSL_NO_BROTLI_DYNAMIC
 #  define OPENSSL_NO_BROTLI_DYNAMIC
 # endif
-# ifndef OPENSSL_NO_CAPIENG
-#  define OPENSSL_NO_CAPIENG
-# endif
 # ifndef OPENSSL_NO_CRYPTO_MDEBUG
 #  define OPENSSL_NO_CRYPTO_MDEBUG
 # endif
@@ -72,18 +69,6 @@ extern "C" {
 # endif
 # ifndef OPENSSL_NO_DEVCRYPTOENG
 #  define OPENSSL_NO_DEVCRYPTOENG
-# endif
-# ifndef OPENSSL_NO_DGRAM
-#  define OPENSSL_NO_DGRAM
-# endif
-# ifndef OPENSSL_NO_DTLS
-#  define OPENSSL_NO_DTLS
-# endif
-# ifndef OPENSSL_NO_DTLS1
-#  define OPENSSL_NO_DTLS1
-# endif
-# ifndef OPENSSL_NO_DTLS1_2
-#  define OPENSSL_NO_DTLS1_2
 # endif
 # ifndef OPENSSL_NO_EC_NISTP_64_GCC_128
 #  define OPENSSL_NO_EC_NISTP_64_GCC_128
@@ -133,9 +118,6 @@ extern "C" {
 # ifndef OPENSSL_NO_PIE
 #  define OPENSSL_NO_PIE
 # endif
-# ifndef OPENSSL_NO_POSIX_IO
-#  define OPENSSL_NO_POSIX_IO
-# endif
 # ifndef OPENSSL_NO_QLOG
 #  define OPENSSL_NO_QLOG
 # endif
@@ -151,9 +133,6 @@ extern "C" {
 # ifndef OPENSSL_NO_SECURE_MEMORY
 #  define OPENSSL_NO_SECURE_MEMORY
 # endif
-# ifndef OPENSSL_NO_SOCK
-#  define OPENSSL_NO_SOCK
-# endif
 # ifndef OPENSSL_NO_SSL3
 #  define OPENSSL_NO_SSL3
 # endif
@@ -162,9 +141,6 @@ extern "C" {
 # endif
 # ifndef OPENSSL_NO_SSLKEYLOG
 #  define OPENSSL_NO_SSLKEYLOG
-# endif
-# ifndef OPENSSL_NO_STDIO
-#  define OPENSSL_NO_STDIO
 # endif
 # ifndef OPENSSL_NO_TESTS
 #  define OPENSSL_NO_TESTS
