@@ -5,4 +5,5 @@ precompiled/include/openssl/*.in
 
 # Build locally with build-wasi-sdk.sh.
 /precompiled/lib/*.a
+/precompiled-wasip2/
 /.monocp_patched
