@@ -74,6 +74,10 @@ env \
     no-weak-ssl-ciphers \
     wasm32-wasi
 
+# OpenSSL embeds the literal compiler command, including host paths, in
+# libcrypto. Generate the version metadata separately from compilation.
+rm -f crypto/buildinf.h
+make crypto/buildinf.h CC="clang --target=$WASI_TARGET" LIB_CFLAGS=-O3 CPPFLAGS_Q=
 make -j"${JOBS:-8}"
 
 cd "${ROOT}"
