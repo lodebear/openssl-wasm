@@ -2,19 +2,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WASI_SDK_PATH="${WASI_SDK_PATH:-${WASI_SDK_ROOT:-}}"
-WASI_LIBC_ROOT="${WASI_LIBC_ROOT:-${ROOT}/../wasi-libc}"
-SYSROOT="${WASI_SYSROOT:-${WASI_LIBC_ROOT}/sysroot-monocp}"
+: "${WASI_SDK_PATH:?Set WASI_SDK_PATH to wasi-sdk 35}"
+WASI_TARGET="${WASI_TARGET:-wasm32-wasip2}"
+SYSROOT="${WASI_SYSROOT:-$ROOT/../wasi-libc/sysroot-${WASI_TARGET#wasm32-}}"
 OPENSSL_DIR="${OPENSSL_DIR:-/etc/ssl}"
-WASI_TARGET="${WASI_TARGET:-wasm32-wasip1}"
-NPROCESSORS=$(getconf NPROCESSORS_ONLN 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)
 
-if [[ -z "${WASI_SDK_PATH}" ]]; then
-  echo "Set WASI_SDK_PATH (or WASI_SDK_ROOT) to your wasi-sdk install."
-  exit 1
-fi
-
-if [[ ! -d "${SYSROOT}" ]]; then
+if [[ ! -f "${SYSROOT}/lib/${WASI_TARGET}/libc.a" ]]; then
   echo "Sysroot not found at ${SYSROOT}. Build wasi-libc first."
   exit 1
 fi
@@ -59,9 +52,9 @@ env \
   AR="${WASI_SDK_PATH}/bin/llvm-ar" \
   RANLIB="${WASI_SDK_PATH}/bin/llvm-ranlib" \
   CC="${WASI_SDK_PATH}/bin/clang --target=${WASI_TARGET} --sysroot=${SYSROOT}" \
-  CFLAGS="-O3 -Werror -Qunused-arguments -Wno-shift-count-overflow --target=${WASI_TARGET}" \
+  CFLAGS="-O3 -ffile-prefix-map=${ROOT}=/src/openssl-wasm -Werror -Qunused-arguments -Wno-shift-count-overflow --target=${WASI_TARGET}" \
   CPPFLAGS="${CPPFLAGS:-} -D_BSD_SOURCE -D_WASI_EMULATED_GETPID -Dgetuid=getpagesize -Dgeteuid=getpagesize -Dgetgid=getpagesize -Dgetegid=getpagesize -DOPENSSL_NO_UNIX_SOCK ${TARGET_CPPFLAGS}" \
-  CXXFLAGS="-O3 -Werror -Qunused-arguments -Wno-shift-count-overflow --target=${WASI_TARGET}" \
+  CXXFLAGS="-O3 -ffile-prefix-map=${ROOT}=/src/openssl-wasm -Werror -Qunused-arguments -Wno-shift-count-overflow --target=${WASI_TARGET}" \
   LDFLAGS="-lwasi-emulated-getpid" \
   ./Configure \
     --banner="${WASI_TARGET} port" \
@@ -81,7 +74,7 @@ env \
     no-weak-ssl-ciphers \
     wasm32-wasi
 
-make "-j${NPROCESSORS}"
+make -j"${JOBS:-8}"
 
 cd "${ROOT}"
 

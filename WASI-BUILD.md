@@ -1,17 +1,20 @@
 # WASI build
 
-Initialize the OpenSSL submodule with `git submodule update --init --recursive`.
-It points to the WASI patches in `lodebear/wasm-openssl`.
-
-Set `WASI_SDK_PATH` to your WASI SDK and `WASI_SYSROOT` to your built WASI sysroot,
-then run `./build-wasi-sdk.sh`. The generated static libraries are written to
-`precompiled/lib/` and are not tracked. `OPENSSL_DIR` sets the guest certificate
-directory and defaults to `/etc/ssl`.
-
-`WASI_TARGET` selects the target: `wasm32-wasip1` (default) or `wasm32-wasip2`.
-A `wasm32-wasip2` build writes to `precompiled-wasip2/` instead. It works with
-the wasi-libc that ships with wasi-sdk 35 or later:
+Set `WASI_SDK_PATH` to wasi-sdk 35. Check out `lodebear/wasi-libc` next to
+this repository and build its Preview 2 sysroot. To use a different install
+directory, export the same absolute `WASI_SYSROOT` for every command.
 
 ```sh
-WASI_TARGET=wasm32-wasip2 WASI_SYSROOT="$WASI_SDK_PATH/share/wasi-sysroot" ./build-wasi-sdk.sh
+../wasi-libc/build-wasi-libc.sh
+./build-wasi-sdk.sh
+../wasi-libc/install-openssl-wasm.sh
 ```
+
+The build initializes the OpenSSL submodule from `lodebear/wasm-openssl`.
+It defaults to `wasm32-wasip2` and writes `precompiled-wasip2/`. The install
+step copies its headers and libraries into `../wasi-libc/sysroot-wasip2`
+for both wget and OpenSSH. `OPENSSL_DIR` sets the guest certificate directory
+and defaults to `/etc/ssl`.
+
+For the separate Preview 1 build, set `WASI_TARGET=wasm32-wasip1` and supply
+a socket-capable sysroot. Its output goes to `precompiled/`.
